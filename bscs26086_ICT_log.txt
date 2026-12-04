@@ -1,0 +1,96 @@
+BSCS26086 - LAB 13 LOG
+======================
+
+Task 1: Create your GitHub repository
+What I did: Signed in to GitHub, created a new repository and ticked "Add a README file".
+Settings or values used: Repository name = bscs26086_ICT_project
+Problems and fixes: None.
+Result: Repository created successfully.
+
+Task 2: Create a text file for your API keys
+What I did: Created a plain text file named api_keys.txt on my computer to store all keys in one place.
+Settings or values used: File name = api_keys.txt (kept local, never uploaded to GitHub).
+Problems and fixes: None.
+Result: File created and saved.
+
+Task 3: Create a Groq account and get an API key
+What I did: Signed up at console.groq.com, opened API Keys, created a new key and saved it in api_keys.txt.
+Settings or values used: Key name = ict-lab13
+Problems and fixes: None.
+Result: Groq API key created and saved safely.
+
+Task 4: Create a Pinecone account and get an API key
+What I did: Signed up at app.pinecone.io on the free plan, opened API Keys and copied the key into api_keys.txt.
+Settings or values used: Plan = free
+Problems and fixes: None.
+Result: Pinecone API key created and saved safely.
+
+Task 5: Create a Cloudflare account and get the Account ID and API token
+What I did: Signed up at dash.cloudflare.com and verified my email. Opened Workers AI, clicked Use REST API, created a Workers AI API token and copied my Account ID into api_keys.txt. Selected the embedding model from the Text Embeddings catalog.
+Settings or values used: Model = @cf/baai/bge-large-en-v1.5 (1024 numbers per text, matching the Pinecone index dimension of 1024).
+Problems and fixes: None.
+Result: Cloudflare Account ID and API token ready.
+
+Task 6: Open the notebook and set up the connections
+What I did: Uploaded the notebook to Google Colab and saved a copy as bscs26086_ICT_Lab13.ipynb. Replaced the placeholders with my Cloudflare Account ID and token, Pinecone key and Groq key. Checked the model name in API_URL and set the index name in both places.
+Settings or values used: Model = @cf/baai/bge-large-en-v1.5; Index name = bscs26086-chunk500
+Problems and fixes: None.
+Result: Notebook configured and ready to run.
+
+Task 7: Pass the PDF and create the embeddings
+What I did: Ran the install and imports cells, uploaded the provided PDF (Grokking Deep Learning) and extracted its text. Split it into chunks, created embeddings with Cloudflare, created the Pinecone index and uploaded the chunks.
+Settings or values used: chunk_size = 500, chunk_overlap = 50, model = @cf/baai/bge-large-en-v1.5, index = bscs26086-chunk500
+Problems and fixes: None.
+Result: Text extracted successfully. 1253 chunks created with 1024-dimensional embeddings. PDF chunks uploaded to Pinecone.
+
+Task 8: Write your own system prompt
+What I did: Created a system prompt for my PDF-based chatbot using the four ingredients of a good prompt. Defined the chatbot's role, explained how it should use the retrieved PDF context, specified what it should do when information is not available, and set the required answer style. Added the prompt to the system message in the notebook and ran Section 4.
+System Prompt: "You are a helpful PDF Question-Answering Assistant. Your job is to answer users' questions using the information provided in the PDF context. Use the retrieved PDF context to answer accurately. Do not make up information or use unsupported assumptions. If the answer is not available in the PDF context, clearly tell the user that the information could not be found in the provided document. Keep your answers clear, concise, informative and well-organized. Use bullet points when appropriate. Maintain a professional and friendly tone."
+Settings or values used: Groq model = openai/gpt-oss-20b; Pinecone index = bscs26086-chunk500; Retrieved context = top 4 relevant chunks (top_k=4)
+Problems and fixes: No major problems.
+Result: Successfully generated an answer using the retrieved PDF context and the system prompt.
+
+Task 9: Create three indexes with different chunk settings
+What I did: Created three Pinecone indexes to compare the effect of chunk size and overlap on the RAG-based chatbot. Generated embeddings for each configuration using Cloudflare's BGE Large embedding model and uploaded the vectors to their respective indexes.
+Settings or values used:
+  Setup       | Chunk size | Overlap | Chunks | Index name
+  A (small)   | 200        | 20      | 3288   | bscs26086-chunk200
+  B (medium)  | 500        | 50      | 1253   | bscs26086-chunk500
+  C (large)   | 1000       | 100     | 638    | bscs26086-chunk1000
+  Embedding model: @cf/baai/bge-large-en-v1.5
+  Embedding dimensions: 1024
+  Vector database: Pinecone
+  Metric: cosine
+  Cloud: AWS
+  Region: us-east-1
+Problems and fixes: Got HTTP 429 (Too Many Requests) while generating embeddings for the Large configuration. Fixed it by sending the chunks in smaller batches instead of all in one request.
+Result: Created and uploaded all three configurations. Verified that all three indexes were visible in the Pinecone dashboard.
+
+Task 10: Test all three indexes with the same question
+Question used: What is this document about?
+Result (best setup and why):
+- Small (200/20): Gave a detailed answer covering the main concepts of neural-network learning.
+- Medium (500/50): Gave a more extensive, section-wise explanation, identifying topics such as gradient descent, NumPy, prediction and error measurement.
+- Large (1000/100): Gave a shorter, more concise summary of the document.
+All three identified the document as an introductory guide to neural-network learning associated with Andrew W. Trask's Grokking Deep Learning. The Medium setup was the best in this test because it gave a good balance between detail and conciseness. Overall, chunk size and overlap influenced how the chatbot retrieved and presented information.
+
+Task 11: Clean your notebook before sharing
+What I did: Replaced the Pinecone, Groq and Cloudflare keys and the Account ID with placeholders and checked that no cell output shows a key.
+Settings or values used: YOUR_PINECONE_API_KEY, YOUR_GROQ_API_KEY, YOUR_CLOUDFLARE_API_TOKEN, YOUR_CLOUDFLARE_ACCOUNT_ID
+Problems and fixes: [Fill in]
+Result: Notebook downloaded as bscs26086_ICT_Lab13.ipynb with no keys visible.
+
+Task 12: Keep a log file
+What I did: Kept this log with an entry for every task.
+Settings or values used: File name = bscs26086_ICT_log.txt
+Problems and fixes: None.
+Result: Log created.
+
+Task 13: Push your work to GitHub
+What I did: Uploaded each file to GitHub.
+Files uploaded:
+- bscs26086_ICT_Lab13.ipynb (keys removed)
+- bscs26086_ICT_Lab13_Report.pdf
+- bscs26086_ICT_log.txt
+
+Result: [Confirmed after checking that no API key is visible in the notebook on GitHub]
