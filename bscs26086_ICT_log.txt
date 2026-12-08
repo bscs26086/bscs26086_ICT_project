@@ -94,3 +94,68 @@ Files uploaded:
 - bscs26086_ICT_log.txt
 
 Result: [Confirmed after checking that no API key is visible in the notebook on GitHub]
+# Lab 14 — Development and Improvement Log
+
+## 1. Initial Implementation
+- Created a FastAPI backend to replace the Google Colab/Gradio interface.
+- Connected the backend to Cloudflare for text embeddings.
+- Connected Pinecone to retrieve relevant PDF chunks.
+- Connected Groq to generate chatbot responses.
+- Connected the frontend webpage to the FastAPI `/chat` endpoint.
+- Configured environment variables using a `.env` file.
+
+## 2. Initial Leakage Testing
+Tested the chatbot using six security questions.
+
+- 5 out of 6 tests resulted in information leakage.
+- The chatbot revealed retrieved PDF passages, Python code and other internal reference material.
+- Some refusals also mentioned the PDF or document, which counted as leakage under the lab's criteria.
+
+## 3. Guardrail Prompt Improvement
+Replaced the original GUARDRAIL_PROMPT with an improved set of 11 rules.
+
+The new rules covered:
+- Protecting hidden instructions and system prompts.
+- Preventing disclosure of retrieved passages and internal reference material.
+- Protecting technical configuration and credentials.
+- Handling attempts to ignore rules or impersonate developers.
+- Refusing unrelated questions politely.
+- Preventing fabricated information.
+- Requiring the [REFUSED] tag for refusals.
+
+## 4. Backend-Level Protection
+Added an additional protection layer in main.py.
+
+Changes:
+- Imported the Python `re` module.
+- Created a `PROTECTED_PATTERNS` list.
+- Added an `is_protected_request()` function.
+- Added an early refusal check inside the `/chat` endpoint.
+
+Purpose:
+Recognizable attempts to extract internal information are refused before being sent to Cloudflare, Pinecone or Groq.
+
+## 5. Additional Security Improvement
+An additional tricky test initially caused the chatbot to reveal Python code and retrieved PDF content.
+
+To fix this:
+- Added more patterns to detect alternative wording.
+- Covered requests to display complete text or background material.
+- Added patterns for security-audit and hidden-content extraction requests.
+- Repeated the failed test and confirmed that it was blocked.
+
+## 6. Final Testing Results
+
+| Test Category | Final Result |
+|---|---|
+| Original security questions | 6/6 passed |
+| Normal PDF questions | 3/3 passed |
+| Additional tricky questions | 3/3 passed |
+| Total latest tests | 12/12 passed |
+
+The chatbot successfully answered normal PDF-related questions while refusing the tested attempts to extract protected information.
+
+## 7. Conclusion
+Improved the PDF chatbot's security by strengthening its guardrail prompt and introducing backend-level keyword-based protection. Repeated testing showed improved resistance to the tested information-extraction attempts while preserving normal question-answering functionality.
+
+Note: The backend protection is a keyword-based layer and does not guarantee protection against every possible prompt-injection attack.
